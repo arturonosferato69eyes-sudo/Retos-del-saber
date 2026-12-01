@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reto del Saber</title>
+<meta name="theme-color" content="#10152f">
+<title>RETO DEL SABER</title>
 
 <style>
 *{box-sizing:border-box}
 
 body{
  margin:0;
- padding:20px 12px;
+ padding:18px 12px;
  min-height:100vh;
  display:flex;
- justify-content:center;
  align-items:center;
+ justify-content:center;
  font-family:Arial,sans-serif;
  color:white;
  background:linear-gradient(135deg,#10152f,#273b80,#552c80);
@@ -24,17 +25,19 @@ body{
 
 .encabezado{text-align:center;margin-bottom:20px}
 
+.encabezado .cerebro{font-size:65px}
+
 .encabezado h1{
  font-size:34px;
  color:#ffca3a;
- margin:8px 0;
+ margin:5px;
 }
 
-.encabezado p{color:#ddd}
+.encabezado p{font-size:19px}
 
 .tarjeta{
  background:#1b2450;
- padding:25px;
+ padding:24px;
  border-radius:22px;
  border:2px solid #5365a5;
  box-shadow:0 10px 30px #0007;
@@ -48,29 +51,31 @@ h2{font-size:27px}
 
 button{
  cursor:pointer;
- border:none;
- border-radius:14px;
- padding:16px;
- font-size:17px;
- font-weight:bold;
+ font-family:Arial,sans-serif;
 }
 
-.boton-principal{
+.boton{
  width:100%;
- color:#222;
+ padding:16px;
+ border:0;
+ border-radius:14px;
  background:linear-gradient(90deg,#ffca3a,#ff914d);
+ color:#222;
+ font-size:18px;
+ font-weight:bold;
  margin-top:15px;
 }
 
 .datos{
  display:flex;
  justify-content:space-between;
+ gap:8px;
  font-size:14px;
  font-weight:bold;
 }
 
 .progreso{
- height:10px;
+ height:11px;
  background:#394575;
  border-radius:20px;
  margin:15px 0 25px;
@@ -81,26 +86,30 @@ button{
  height:100%;
  width:0%;
  background:#43d9bd;
- transition:.3s;
+ transition:width .3s;
 }
 
 .pregunta{
  font-size:23px;
  line-height:1.4;
- margin-bottom:22px;
+ margin-bottom:20px;
 }
 
 .respuesta{
  display:block;
  width:100%;
  margin:12px 0;
+ padding:16px;
  text-align:left;
  color:white;
  background:#303d75;
  border:2px solid #5365a5;
+ border-radius:14px;
+ font-size:17px;
+ font-weight:bold;
 }
 
-.respuesta:hover{border-color:#ffca3a}
+.respuesta:disabled{opacity:1}
 
 .correcta{
  background:#12634e!important;
@@ -114,12 +123,12 @@ button{
 
 .mensaje{
  text-align:center;
- min-height:30px;
+ min-height:28px;
  font-weight:bold;
- margin-top:15px;
+ margin-top:14px;
 }
 
-.oculto{display:none}
+.oculto{display:none!important}
 
 .animal{
  font-size:100px;
@@ -164,20 +173,30 @@ button{
 <div class="contenedor">
 
 <header class="encabezado">
- <div class="grande">🧠⚡</div>
+ <div class="cerebro">🧠⚡</div>
  <h1>RETO DEL SABER</h1>
  <p>¿Qué tan inteligente eres?</p>
 </header>
 
+<!-- PANTALLA DE INICIO -->
+
 <section class="tarjeta centrado" id="inicio">
+
  <div class="grande">🏆</div>
+
  <h2>¡Acepta el reto!</h2>
+
  <p>Contesta 15 preguntas de cultura general.</p>
+
  <p>Descubre qué animal representa tu inteligencia.</p>
- <button class="boton-principal" onclick="comenzar()">
+
+ <button class="boton" id="comenzar">
  ¡COMENZAR!
  </button>
+
 </section>
+
+<!-- PANTALLA DEL JUEGO -->
 
 <section class="tarjeta oculto" id="juego">
 
@@ -196,12 +215,13 @@ button{
 
  <div class="mensaje" id="mensaje"></div>
 
- <button class="boton-principal oculto"
- id="siguiente" onclick="avanzar()">
+ <button class="boton oculto" id="siguiente">
  SIGUIENTE ➜
  </button>
 
 </section>
+
+<!-- PANTALLA FINAL -->
 
 <section class="tarjeta centrado oculto" id="resultado">
 
@@ -215,12 +235,12 @@ button{
 
  <p id="descripcion"></p>
 
- <button class="boton-principal" onclick="reiniciar()">
+ <button class="boton" id="reiniciar">
  🔄 JUGAR OTRA VEZ
  </button>
 
  <a class="compartir" id="compartir"
- target="_blank">
+ target="_blank" rel="noopener">
  📲 COMPARTIR POR WHATSAPP
  </a>
 
@@ -234,60 +254,404 @@ button{
 
 <script>
 
-const preguntas=[
+// =================================
+// PREGUNTAS DEL JUEGO
+// =================================
 
-["¿Cuál es el planeta más grande del sistema solar?",
-["Marte","Júpiter","Venus"],1],
+const preguntas = [
 
-["¿Cuántos lados tiene un hexágono?",
-["Cinco","Seis","Ocho"],1],
+[
+"¿Cuál es el planeta más grande del sistema solar?",
+["Marte","Júpiter","Venus"],1
+],
 
-["¿Cuál es la capital de Japón?",
-["Tokio","Kioto","Osaka"],0],
+[
+"¿Cuántos lados tiene un hexágono?",
+["Cinco","Seis","Ocho"],1
+],
 
-["¿Qué órgano bombea la sangre?",
-["Pulmón","Cerebro","Corazón"],2],
+[
+"¿Cuál es la capital de Japón?",
+["Tokio","Kioto","Osaka"],0
+],
 
-["¿En qué continente se encuentra Egipto?",
-["África","Asia","Europa"],0],
+[
+"¿Qué órgano bombea la sangre?",
+["Pulmón","Cerebro","Corazón"],2
+],
 
-["¿Quién pintó la Mona Lisa?",
-["Van Gogh","Leonardo da Vinci","Picasso"],1],
+[
+"¿En qué continente se encuentra Egipto?",
+["África","Asia","Europa"],0
+],
 
-["¿Cuál es el océano más grande?",
-["Atlántico","Índico","Pacífico"],2],
+[
+"¿Quién pintó la Mona Lisa?",
+["Van Gogh","Leonardo da Vinci","Picasso"],1
+],
 
-["¿Cuánto es 12 por 8?",
-["86","96","108"],1],
+[
+"¿Cuál es el océano más grande?",
+["Atlántico","Índico","Pacífico"],2
+],
 
-["¿Qué gas absorben las plantas?",
-["Oxígeno","Nitrógeno","Dióxido de carbono"],2],
+[
+"¿Cuánto es 12 por 8?",
+["86","96","108"],1
+],
 
-["¿En qué país está la Torre de Pisa?",
-["Italia","Francia","España"],0],
+[
+"¿Qué gas absorben las plantas?",
+["Oxígeno","Nitrógeno","Dióxido de carbono"],2
+],
 
-["¿Cuál es el mamífero más grande del mundo?",
-["Elefante","Ballena azul","Jirafa"],1],
+[
+"¿En qué país está la Torre de Pisa?",
+["Italia","Francia","España"],0
+],
 
-["¿Cuántos minutos tiene una hora y media?",
-["90","80","100"],0],
+[
+"¿Cuál es el mamífero más grande del mundo?",
+["Elefante","Ballena azul","Jirafa"],1
+],
 
-["¿Qué instrumento mide la temperatura?",
-["Barómetro","Termómetro","Velocímetro"],1],
+[
+"¿Cuántos minutos tiene una hora y media?",
+["90","80","100"],0
+],
 
-["¿Qué metal tiene el símbolo químico Au?",
-["Plata","Cobre","Oro"],2],
+[
+"¿Qué instrumento mide la temperatura?",
+["Barómetro","Termómetro","Velocímetro"],1
+],
 
-["¿Qué fuerza nos mantiene sobre el suelo?",
-["Gravedad","Magnetismo","Electricidad"],0]
+[
+"¿Qué metal tiene el símbolo químico Au?",
+["Plata","Cobre","Oro"],2
+],
+
+[
+"¿Qué fuerza nos mantiene sobre el suelo?",
+["Gravedad","Magnetismo","Electricidad"],0
+]
 
 ];
 
-let actual=0;
-let puntos=0;
-let bloqueado=false;
+// =================================
+// VARIABLES
+// =================================
+
+let actual = 0;
+let puntos = 0;
+let bloqueado = false;
+
+function elemento(id){
+ return document.getElementById(id);
+}
+
+// =================================
+// SONIDOS
+// =================================
+
+function sonido(correcto){
+
+ try{
+
+  const audio = new AudioContext();
+  const oscilador = audio.createOscillator();
+  const volumen = audio.createGain();
+
+  oscilador.connect(volumen);
+  volumen.connect(audio.destination);
+
+  oscilador.frequency.value = correcto ? 740 : 190;
+
+  volumen.gain.value = 0.08;
+
+  oscilador.start();
+
+  volumen.gain.exponentialRampToValueAtTime(
+   0.001,
+   audio.currentTime + 0.25
+  );
+
+  oscilador.stop(audio.currentTime + 0.25);
+
+ }catch(error){}
+
+}
+
+// =================================
+// COMENZAR JUEGO
+// =================================
 
 function comenzar(){
 
- document.getElementById("inicio").classList.add("oculto");
- document.getElementById("j
+ actual = 0;
+ puntos = 0;
+
+ elemento("inicio").classList.add("oculto");
+
+ elemento("resultado").classList.add("oculto");
+
+ elemento("juego").classList.remove("oculto");
+
+ mostrarPregunta();
+
+}
+
+// =================================
+// MOSTRAR PREGUNTA
+// =================================
+
+function mostrarPregunta(){
+
+ bloqueado = false;
+
+ elemento("mensaje").textContent = "";
+
+ elemento("siguiente").classList.add("oculto");
+
+ elemento("numero").textContent =
+ "PREGUNTA " + (actual + 1) + " DE 15";
+
+ elemento("aciertos").textContent =
+ "⭐ " + puntos + " aciertos";
+
+ elemento("barra").style.width =
+ (actual / preguntas.length * 100) + "%";
+
+ elemento("pregunta").textContent =
+ preguntas[actual][0];
+
+ const zona = elemento("respuestas");
+
+ zona.innerHTML = "";
+
+ preguntas[actual][1].forEach(function(texto,i){
+
+  const boton = document.createElement("button");
+
+  boton.className = "respuesta";
+
+  boton.textContent =
+  String.fromCharCode(65+i) + ") " + texto;
+
+  boton.addEventListener("click",function(){
+
+   responder(i,boton);
+
+  });
+
+  zona.appendChild(boton);
+
+ });
+
+}
+
+// =================================
+// COMPROBAR RESPUESTA
+// =================================
+
+function responder(opcion,boton){
+
+ if(bloqueado){
+  return;
+ }
+
+ bloqueado = true;
+
+ const correcta = preguntas[actual][2];
+
+ const botones =
+ elemento("respuestas").children;
+
+ for(let i=0;i<botones.length;i++){
+
+  botones[i].disabled = true;
+
+  if(i === correcta){
+
+   botones[i].classList.add("correcta");
+
+  }
+
+ }
+
+ if(opcion === correcta){
+
+  puntos++;
+
+  sonido(true);
+
+  elemento("mensaje").textContent =
+  "¡CORRECTO! 🎉";
+
+  elemento("mensaje").style.color =
+  "#43d9bd";
+
+ }else{
+
+  boton.classList.add("incorrecta");
+
+  sonido(false);
+
+  elemento("mensaje").textContent =
+  "¡CASI! La respuesta correcta está en verde.";
+
+  elemento("mensaje").style.color =
+  "#ff6685";
+
+ }
+
+ elemento("aciertos").textContent =
+ "⭐ " + puntos + " aciertos";
+
+ elemento("barra").style.width =
+ ((actual+1) / preguntas.length * 100) + "%";
+
+ elemento("siguiente").textContent =
+ actual === 14
+ ? "VER MI RESULTADO 🏆"
+ : "SIGUIENTE ➜";
+
+ elemento("siguiente").classList.remove("oculto");
+
+}
+
+// =================================
+// SIGUIENTE PREGUNTA
+// =================================
+
+function avanzar(){
+
+ actual++;
+
+ if(actual < preguntas.length){
+
+  mostrarPregunta();
+
+ }else{
+
+  terminar();
+
+ }
+
+}
+
+// =================================
+// RESULTADO FINAL
+// =================================
+
+function terminar(){
+
+ elemento("juego").classList.add("oculto");
+
+ elemento("resultado").classList.remove("oculto");
+
+ let animal;
+ let titulo;
+ let nivel;
+ let descripcion;
+
+ if(puntos <= 5){
+
+  animal = "🫏";
+
+  titulo = "¡Sigue practicando!";
+
+  nivel = "🌱 Nivel aprendiz";
+
+  descripcion =
+  "Cada reto es una oportunidad para aprender. ¡No te rindas!";
+
+ }else if(puntos <= 10){
+
+  animal = "🐵";
+
+  titulo = "¡Eres muy curioso!";
+
+  nivel = "🥈 Nivel curioso";
+
+  descripcion =
+  "Vas por buen camino. Tu conocimiento sigue creciendo.";
+
+ }else if(puntos <= 14){
+
+  animal = "🐬";
+
+  titulo = "¡Gran conocimiento!";
+
+  nivel = "🥇 Nivel experto";
+
+  descripcion =
+  "Tienes una mente rápida y mucha cultura general.";
+
+ }else{
+
+  animal = "🦁";
+
+  titulo = "¡ERES EL REY DEL SABER!";
+
+  nivel = "🏆 Nivel leyenda";
+
+  descripcion =
+  "¡Impresionante! Respondiste todas correctamente.";
+
+ }
+
+ elemento("animal").textContent = animal;
+
+ elemento("titulo").textContent = titulo;
+
+ elemento("puntaje").textContent =
+ puntos + " / 15";
+
+ elemento("nivel").textContent = nivel;
+
+ elemento("descripcion").textContent = descripcion;
+
+ const texto =
+ "¡Terminé el RETO DEL SABER! 🧠 Obtuve " +
+ puntos + " de 15 aciertos " + animal +
+ " ¿Puedes superarme? Juega aquí: " +
+ window.location.href;
+
+ elemento("compartir").href =
+ "https://wa.me/?text=" + encodeURIComponent(texto);
+
+}
+
+// =================================
+// VOLVER A JUGAR
+// =================================
+
+function reiniciar(){
+
+ comenzar();
+
+}
+
+// =================================
+// ACTIVAR BOTONES
+// =================================
+
+elemento("comenzar").addEventListener(
+ "click",
+ comenzar
+);
+
+elemento("siguiente").addEventListener(
+ "click",
+ avanzar
+);
+
+elemento("reiniciar").addEventListener(
+ "click",
+ reiniciar
+);
+
+</script>
+
+</body>
+</html>
