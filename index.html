@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reto del Saber</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:20px 12px;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:linear-gradient(135deg,#10152f,#273b80,#552c80);
+}
+
+.contenedor{width:100%;max-width:600px}
+
+.encabezado{text-align:center;margin-bottom:20px}
+
+.encabezado h1{
+ font-size:34px;
+ color:#ffca3a;
+ margin:8px 0;
+}
+
+.encabezado p{color:#ddd}
+
+.tarjeta{
+ background:#1b2450;
+ padding:25px;
+ border-radius:22px;
+ border:2px solid #5365a5;
+ box-shadow:0 10px 30px #0007;
+}
+
+.centrado{text-align:center}
+
+.grande{font-size:75px}
+
+h2{font-size:27px}
+
+button{
+ cursor:pointer;
+ border:none;
+ border-radius:14px;
+ padding:16px;
+ font-size:17px;
+ font-weight:bold;
+}
+
+.boton-principal{
+ width:100%;
+ color:#222;
+ background:linear-gradient(90deg,#ffca3a,#ff914d);
+ margin-top:15px;
+}
+
+.datos{
+ display:flex;
+ justify-content:space-between;
+ font-size:14px;
+ font-weight:bold;
+}
+
+.progreso{
+ height:10px;
+ background:#394575;
+ border-radius:20px;
+ margin:15px 0 25px;
+ overflow:hidden;
+}
+
+.barra{
+ height:100%;
+ width:0%;
+ background:#43d9bd;
+ transition:.3s;
+}
+
+.pregunta{
+ font-size:23px;
+ line-height:1.4;
+ margin-bottom:22px;
+}
+
+.respuesta{
+ display:block;
+ width:100%;
+ margin:12px 0;
+ text-align:left;
+ color:white;
+ background:#303d75;
+ border:2px solid #5365a5;
+}
+
+.respuesta:hover{border-color:#ffca3a}
+
+.correcta{
+ background:#12634e!important;
+ border-color:#43d9bd!important;
+}
+
+.incorrecta{
+ background:#78364d!important;
+ border-color:#ff6685!important;
+}
+
+.mensaje{
+ text-align:center;
+ min-height:30px;
+ font-weight:bold;
+ margin-top:15px;
+}
+
+.oculto{display:none}
+
+.animal{
+ font-size:100px;
+ margin:15px;
+}
+
+.puntaje{
+ font-size:45px;
+ color:#ffca3a;
+ font-weight:bold;
+}
+
+.compartir{
+ display:block;
+ text-align:center;
+ text-decoration:none;
+ color:#062c17;
+ background:#20bd65;
+ font-weight:bold;
+ padding:16px;
+ border-radius:14px;
+ margin-top:15px;
+}
+
+.pie{
+ text-align:center;
+ font-size:12px;
+ color:#aaa;
+ margin-top:15px;
+}
+
+@media(max-width:400px){
+ .encabezado h1{font-size:28px}
+ .tarjeta{padding:18px}
+ .pregunta{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+<header class="encabezado">
+ <div class="grande">🧠⚡</div>
+ <h1>RETO DEL SABER</h1>
+ <p>¿Qué tan inteligente eres?</p>
+</header>
+
+<section class="tarjeta centrado" id="inicio">
+ <div class="grande">🏆</div>
+ <h2>¡Acepta el reto!</h2>
+ <p>Contesta 15 preguntas de cultura general.</p>
+ <p>Descubre qué animal representa tu inteligencia.</p>
+ <button class="boton-principal" onclick="comenzar()">
+ ¡COMENZAR!
+ </button>
+</section>
+
+<section class="tarjeta oculto" id="juego">
+
+ <div class="datos">
+  <span id="numero">PREGUNTA 1 DE 15</span>
+  <span id="aciertos">⭐ 0 aciertos</span>
+ </div>
+
+ <div class="progreso">
+  <div class="barra" id="barra"></div>
+ </div>
+
+ <div class="pregunta" id="pregunta"></div>
+
+ <div id="respuestas"></div>
+
+ <div class="mensaje" id="mensaje"></div>
+
+ <button class="boton-principal oculto"
+ id="siguiente" onclick="avanzar()">
+ SIGUIENTE ➜
+ </button>
+
+</section>
+
+<section class="tarjeta centrado oculto" id="resultado">
+
+ <div class="animal" id="animal"></div>
+
+ <h2 id="titulo"></h2>
+
+ <div class="puntaje" id="puntaje"></div>
+
+ <h3 id="nivel"></h3>
+
+ <p id="descripcion"></p>
+
+ <button class="boton-principal" onclick="reiniciar()">
+ 🔄 JUGAR OTRA VEZ
+ </button>
+
+ <a class="compartir" id="compartir"
+ target="_blank">
+ 📲 COMPARTIR POR WHATSAPP
+ </a>
+
+</section>
+
+<div class="pie">
+ RETO DEL SABER · Pon a prueba tu mente
+</div>
+
+</div>
+
+<script>
+
+const preguntas=[
+
+["¿Cuál es el planeta más grande del sistema solar?",
+["Marte","Júpiter","Venus"],1],
+
+["¿Cuántos lados tiene un hexágono?",
+["Cinco","Seis","Ocho"],1],
+
+["¿Cuál es la capital de Japón?",
+["Tokio","Kioto","Osaka"],0],
+
+["¿Qué órgano bombea la sangre?",
+["Pulmón","Cerebro","Corazón"],2],
+
+["¿En qué continente se encuentra Egipto?",
+["África","Asia","Europa"],0],
+
+["¿Quién pintó la Mona Lisa?",
+["Van Gogh","Leonardo da Vinci","Picasso"],1],
+
+["¿Cuál es el océano más grande?",
+["Atlántico","Índico","Pacífico"],2],
+
+["¿Cuánto es 12 por 8?",
+["86","96","108"],1],
+
+["¿Qué gas absorben las plantas?",
+["Oxígeno","Nitrógeno","Dióxido de carbono"],2],
+
+["¿En qué país está la Torre de Pisa?",
+["Italia","Francia","España"],0],
+
+["¿Cuál es el mamífero más grande del mundo?",
+["Elefante","Ballena azul","Jirafa"],1],
+
+["¿Cuántos minutos tiene una hora y media?",
+["90","80","100"],0],
+
+["¿Qué instrumento mide la temperatura?",
+["Barómetro","Termómetro","Velocímetro"],1],
+
+["¿Qué metal tiene el símbolo químico Au?",
+["Plata","Cobre","Oro"],2],
+
+["¿Qué fuerza nos mantiene sobre el suelo?",
+["Gravedad","Magnetismo","Electricidad"],0]
+
+];
+
+let actual=0;
+let puntos=0;
+let bloqueado=false;
+
+function comenzar(){
+
+ document.getElementById("inicio").classList.add("oculto");
+ document.getElementById("j
